@@ -69,10 +69,10 @@ clearInterval(clock);$('#bg').style.backgroundImage='url(7.jpg)';$('#hud').textC
 let total=tasks.filter(t=>t.h).length,score=Math.round(100*(1-Object.keys(miss).length/total))
 let report='BR 198　 TPE → NRT　 18C　 首答正確率 '+score+'%　｜　集章 6 / 6'
 let lines=tasks.map((t,k)=>[t.q,miss[k]?'第一次選擇 '+miss[k]:'',answers[k]].filter(Boolean).join('\n')).join('\n\n')
-main.innerHTML='<section><small>ENGLISH PASSPORT　 /　 EP. 01</small><h2>Welcome to Tokyo!</h2>'+report+'<p>'+answers[1]+'</p><div class="row wrap">'+btn('下載學習紀錄','downloadReport()','primary')+btn('重新出發','location.reload()')+'</div><h3 style="margin:15px 0">英文回顧</h3><div style="max-height:26vh;overflow:auto">'+tasks.map((t,k)=>'<p>'+(miss[k]?'再練習 · '+miss[k]+'<br>'+t.h:'')+'</p>'+btn(icon('sound')+answers[k],'say(answers['+k+'],true)')).join('')+'</div><p>下一集　入境審查與飯店入住</p></section>'
+main.innerHTML='<section><small>ENGLISH PASSPORT　 /　 EP. 01</small><h2>Welcome to Tokyo!</h2>'+report+'<p>'+answers[1]+'</p><div class="row wrap">'+btn('下載學習紀錄','downloadReport()','primary')+btn('重新出發','location.reload()')+'</div><h3 style="margin:15px 0">英文回顧</h3><div style="max-height:26vh;overflow:auto">'+tasks.map((t,k)=>'<p>'+(miss[k]?'再練習 · '+miss[k]+'<br>'+t.h:'')+'</p>'+btn(icon('sound')+answers[k],'say(answers['+k+'],true)')).join('')+'</div><p><a style="color:aquamarine" href="tokyo.html">前往第二集　入境審查與飯店入住</a></p></section>'
 window.downloadReport=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+report+'\n'+scenes.join(' ✓ ')+' ✓\n\n'+lines],{type:'text/plain'}));a.download='English-Passport.txt';a.click()}
 }
-home()
+home();document.querySelector('#brand').onclick=()=>location.href='./';document.querySelector('#brand').style.cursor='pointer'
 function objects(){
 let obj={11:['護照','遞給地勤'],12:['行李箱','放上輸送帶'],22:['登機證','交給空服員'],24:['背包','放到前座下方'],30:['餐盤','打開餐桌'],31:['服務鈴','呼叫空服員']}[i]
 if(!obj)return
