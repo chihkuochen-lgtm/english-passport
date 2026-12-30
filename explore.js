@@ -1,4 +1,4 @@
-const towns=['Shibuya 澀谷','Shinjuku 新宿','Harajuku 原宿','Ueno 上野','Akihabara 秋葉原','Asakusa 淺草'], starts=[0,4,8,11,14,17,20], times=['09:00','10:30','12:00','14:00','16:30','18:00'], titles=['尋找拍攝角度','手機沒電了','一件特別的禮物','朋友的文化之旅','限定扭蛋任務','雷門前的約定']
+const towns=['Shibuya 澀谷','Shinjuku 新宿','Harajuku 原宿','Ueno 上野','Akihabara 秋葉原','Asakusa 淺草'], starts=[0,4,8,11,14,16,20], times=['09:00','10:30','12:00','14:00','16:30','18:00'], titles=['尋找拍攝角度','手機沒電了','一件特別的禮物','朋友的文化之旅','限定扭蛋任務','雷門前的約定']
 const data=`pedestrian 行人|Mia|Find the pedestrian crossing. Where should we walk?|On the zebra crossing;In the bike lane;On the train tracks|要找行人走的地方，注意斑馬線。
 spectacle 壯觀景象|Mia|What a spectacle! Hundreds of people are crossing at once. What do you see?|A huge crowd;An empty street;A quiet garden|注意 hundreds of people。|好壯觀！幾百人同時過馬路。你看到了什麼？
 observation 觀察、觀景|Guide|For a view from above, head upstairs to the observation deck.|↑ Go upstairs;↓ Go downstairs;→ Leave the building|from above 是從上方看。|想從高處看，就上樓到觀景台。
@@ -117,7 +117,7 @@ let out=$('#choices')
 if(i===5)out.innerHTML='<small>教學示意圖　·　面朝 ↑ 出發</small><div class="route">'+['公園','書店','銀行','⛩ 神社','便利商店','車站','咖啡店','▲ 你','旅館'].map((v,n)=>'<div id="n'+n+'" class="'+(n===7?'here':'')+'">'+v+'</div>').join('')+'</div>'
 if(i===5){out.innerHTML+='<div id="moves">從 ▲ 出發，依序點兩個方向。<div class="row">'+btn('← 左','move(-1)')+btn('↑ 直走','move(-3)')+btn('→ 右','move(1)')+btn('重設','resetMap()')+'</div></div>';steps=[];speak(line);return}
 if(i===8)out.innerHTML='這件太小，請店員拿大一號。'
-if(i===15)out.innerHTML='<div class="card" style="text-align:center"><b>CAPSULE　◉　復古吊飾</b><p class="big" id="amount">¥0</p>'+btn('＋ ¥100','insert(1)')+' '+btn('退幣','insert(-5)')+' '+btn('轉動旋鈕 ↻','spin()','primary')+'</div>'
+if(i===15)out.innerHTML='<div class="card capsule"><b>CAPSULE　◉　復古吊飾</b><p class="big" id="amount" aria-live="polite">¥0</p><div class="coin-actions">'+btn('＋ 投入 ¥100','insert(1)')+' '+btn('退幣','insert(-5)')+' '+btn('轉動旋鈕 ↻','spin()','primary')+'</div></div>'
 else out.innerHTML+=order.map((n,j)=>'<div class="answer">'+btn('<b>'+'ABC'[j]+'</b>'+opts.split(';')[n],'answer('+n+')')+btn('▷','speak(data[i][3].split(\';\')['+n+'])','mini')+'</div>').join('')
 speak(line)}
 let steps=[]
