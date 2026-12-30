@@ -29,14 +29,14 @@ const voice=new Audio()
 const soundBtn=$('#mute'),bedBtn=$('#ambient')
 function mixLevel(talking){
  if(!bedGain)return
- bedGain.gain.setTargetAtTime(sound&&bedEnabled&&!document.hidden?(talking ? .075 : .36):0,ctx.currentTime,talking ? .035 : .28)
+ bedGain.gain.setTargetAtTime(sound&&bedEnabled&&!ride&&!document.hidden?(talking ? .075 : .36):0,ctx.currentTime,talking ? .035 : .28)
 }
 function activate(){
  if(!sound)return
  try{
  if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();bedGain=ctx.createGain();bedGain.gain.value=0;bedGain.connect(ctx.destination)}
  if(ctx.state==='suspended')ctx.resume().catch(()=>{})
- if(bedEnabled&&street!==k)playStreet(k)
+ if(!ride&&bedEnabled&&street!==k)playStreet(k)
  }catch{bedBtn.textContent='環境音不支援'}
 }
 async function fetchTrack(name){
@@ -96,10 +96,10 @@ function fx(which){
  const a=ctx.createBufferSource(),g=ctx.createGain();g.gain.value=.45
  a.buffer=bedSource.node.buffer;a.connect(g);g.connect(ctx.destination);a.start(0,offset+.02,duration)
 }
-soundBtn.onclick=()=>{sound=!sound;stopAudio();soundBtn.textContent=sound?'聲音開':'聲音關';if(sound){activate();if($('#line')&&!done)speak(data[i][2])}}
-bedBtn.onclick=()=>{bedEnabled=!bedEnabled;bedBtn.textContent=bedEnabled?'環境音開':'環境音關';if(bedEnabled){street=-1;activate()}mixLevel(talking)}
+soundBtn.onclick=()=>{sound=!sound;syncRide();stopAudio();soundBtn.textContent=sound?'聲音開':'聲音關';if(sound){activate();if($('#line')&&!done)speak(data[i][2])}}
+bedBtn.onclick=()=>{bedEnabled=!bedEnabled;syncRide();bedBtn.textContent=bedEnabled?'環境音開':'環境音關';if(bedEnabled&&!ride){street=-1;activate()}mixLevel(talking)}
 $('#motion').onclick=()=>{photoFx=!photoFx;document.body.classList.toggle('still',!photoFx);document.body.classList.toggle('motionOn',photoFx);$('#motion').textContent=photoFx?'動態開':'動態關'}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAudio();mixLevel(false)})
+document.addEventListener('visibilitychange',()=>{syncRide();if(document.hidden)stopAudio();mixLevel(false)})
 function scenery(){
  const zone=$('.hero')
  zone.classList.add('zone'+k)
@@ -155,7 +155,38 @@ function tradeHint(){$('#swapHint').textContent='check out 是退房，找表示
 function swap(){toy='🎮 Vintage console';trade()}
 function vocab(j){return data.slice(starts[j],starts[j+1]).map((d,n)=>'<div>Q'+(starts[j]+n+1)+'　'+d[0]+'</div>').join('')}
 function advance(){stopAudio();if(i+1===starts[k+1]){cards=k+1;fx(3);render('<small>POSTCARD　'+cards+' / 6　 ·　已集章 ✓</small><div class="card"><h2>'+towns[k]+'</h2>'+vocab(k)+'<hr><b>'+['Where can I get a good view?','How do I get to the shrine?','Do you have this in a larger size?','A quick look, please.','Would you like to trade?','What is the vibe like?'][k]+'</b><br>'+['哪裡視野好？','去神社怎麼走？','這件有大一號嗎？','請讓我快速看看。','想交換嗎？','這裡氣氛如何？'][k]+'</div><p></p>'+btn(k===5?'完成旅遊手冊':'前往 '+towns[k+1],'nextTown()','primary'))}else{i++;ask()}}
-function nextTown(){if(k===5){finish();return}k++;i++;ask()}
+let ride=null
+const railAudio=new Audio(railClips[0]),announcement=new Audio()
+function syncRide(){
+ railAudio.muted=!sound||!bedEnabled||document.hidden
+ announcement.muted=!sound||document.hidden
+}
+function nextTown(){
+ if(ride||!done||cards!==k+1)return
+ if(k===5){finish();return}
+ stopAudio()
+ const dest=k+1, name=towns[dest].split(' ')[0],run={dest}
+ ride=run;mixLevel(false)
+ const skyline=Array.from({length:24},(_,j)=>{
+ const h=26+(j*37)%83
+ return '<rect x="'+j*32+'" y="'+(173-h)+'" width="30" height="'+h+'" fill="url(#windows)"/>'
+ }).join('')
+ const train='<g stroke="#092840" stroke-width="2"><rect x="0" y="0" width="108" height="40" rx="8" fill="#f6faf5"/><path d="M1 29H107" stroke="#07877c" stroke-width="6"/><path d="M12 39h84" stroke-width="5"/><g fill="#082944"><circle cx="17" cy="42" r="4"/><circle cx="91" cy="42" r="4"/><rect x="7" y="6" width="18" height="14" rx="2"/><rect x="32" y="6" width="15" height="14" rx="2"/><rect x="54" y="6" width="15" height="14" rx="2"/><path d="M82 6h16l5 14H82Z"/></g><circle cx="102" cy="34" r="3" fill="#ffdb69" stroke="none"/></g>'
+ main.innerHTML='<section class="ride"><div class="bar"><small>DAY 02　/　TOKYO　·　街區移動</small>'+btn('略過轉場 ›','arrive(ride)','mini')+'</div><p class="muted">NEXT STOP　下一站</p><h1>'+towns[dest]+'</h1><svg aria-hidden="true" viewBox="0 0 640 205" width="100%"><defs><linearGradient id="sky" x2="0%" y2="100%"><stop stop-color="'+(dest<4?'#4188b3':'#383c79')+'"/><stop offset="1" stop-color="#ffc18d"/></linearGradient><pattern id="windows" width="12" height="16" patternUnits="userSpaceOnUse"><rect width="12" height="16" fill="#224463"/><rect x="3" y="5" width="5" height="5" fill="#ffdfa1" opacity=".55"/></pattern></defs><rect width="640" height="205" fill="url(#sky)"/><circle cx="514" cy="67" r="32" fill="#ffe5ab"/><g opacity=".75" class="blocks">'+skyline+'</g><path d="M0 169H640V205H0" fill="#112d47"/><path d="M0 171H640" stroke="#dbf3fd" stroke-width="4"/><g class="train">'+train+'</g></svg><div class="stops">'+towns.map((t,j)=>'<span class="'+(j===k?'origin':j===dest?'target':'')+'">'+(j===k?'●':j===dest?'◎':'·')+'<br>'+t.split(' ')[1]+'</span>').join('')+'</div><div class="bar"><b>'+towns[k]+'</b> → <b>'+towns[dest]+'</b></div><h2 lang="en">Our next stop is '+name+'!</h2><small>遊戲行程示意，沿途車站及轉乘已省略</small></section>'
+ scrollTo(0,0)
+ announcement.src=railClips[dest];syncRide()
+ railAudio.currentTime=0;railAudio.volume=.32
+ railAudio.play().catch(()=>{})
+ run.call=setTimeout(()=>{if(ride===run)announcement.play().catch(()=>{})},880)
+ run.timer=setTimeout(()=>arrive(run),4900)
+}
+function arrive(run){
+ if(!run||ride!==run)return
+ clearTimeout(run.timer);clearTimeout(run.call)
+ railAudio.pause();announcement.pause();ride=null
+ k=run.dest;i=starts[k];ask()
+}
+
 function modal(s){dlg.innerHTML='<div class="bar"><b>English Passport　/　03</b>'+btn('關閉','dlg.close()','mini')+'</div>'+s;dlg.showModal();dlg.scrollTop=0}
 function journey(){return '<div class="route">'+towns.map((t,j)=>btn((j+1)+' '+t.split(' ')[1]+(j<cards?' ✓':''),'showCity('+j+')')).join('')+'</div><div id="cityInfo"></div>'}
 function showCity(j){$('#cityInfo').innerHTML=pic(j)+'<p>'+towns[j]+'　'+times[j]+' · '+titles[j]+'</p>'+(j<cards?vocab(j):'完成任務後解鎖單字卡')}
@@ -167,3 +198,4 @@ function save(){let a=document.createElement('a');a.href=URL.createObjectURL(new
 function review(){modal('<h2>回顧首答 · 點題目再練習</h2>'+records.map((r,j)=>'<details><summary>'+(r.ok?'✓':'△ 訂正')+' Q'+(j+1)+' '+data[j][0]+'</summary>'+data[j][2]+btn('▶','speak(data['+j+'][2])','mini')+'<p>首答：'+r.first+'</p><div class="stack">'+data[j][3].split(';').map((a,n)=>btn(a,'retry('+j+','+n+')')).reverse().join('')+'</div><p id="r'+j+'"></p></details>').join(''))}
 function retry(j,n){$('#r'+j).textContent=n?data[j][4]:'✓ '+data[j][5]}
 intro()
+
