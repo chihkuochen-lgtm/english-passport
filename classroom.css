@@ -1,0 +1,22 @@
+header,nav,section .row,.wrap{flex-wrap:wrap}
+header{gap:10px}nav{max-width:100%;margin-left:auto;justify-content:flex-end;gap:8px}
+header nav button:not(.round),header nav button.trip{width:auto;height:auto;min-height:44px;padding:.45em .75em;white-space:nowrap;flex:none;border-radius:20px;font-size:1rem}
+header nav button.round{width:44px;height:44px;flex:none}
+header #brand button{font-size:1rem;white-space:nowrap}
+header #hud{max-width:100%;height:auto}
+.option button:not(.round){display:block;min-width:0;overflow-wrap:anywhere}
+.gloss{display:none;font-size:1rem;font-weight:400;color:#a5f5eb;margin-top:.3em;line-height:1.5}
+section:has(#zh:not([hidden])) .gloss{display:block}
+#zh:not([hidden]){color:#ffdfad}
+#room .hot:not(.done){animation:ripple 2.6s ease-out infinite}
+@keyframes ripple{0%{box-shadow:0 0 0 0 #5affefaa}80%,100%{box-shadow:0 0 0 12px transparent}}
+#bg.arrive{animation:arrive .65s ease-out}
+@keyframes arrive{from{opacity:.45}to{opacity:1}}
+#bg[data-place="1"]:after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 38%,#fff2 50%,transparent 62%) 100% 0/300% 100%;animation:glint 9s linear infinite}
+@keyframes glint{to{background-position:0 0}}
+.wave{display:inline-flex;align-items:center;gap:4px;height:30px}
+.wave i{display:block;width:4px;height:7px;border-radius:4px;background:#67f8e7}
+body.talking .wave i{animation:talk .55s ease-in-out infinite alternate;animation-delay:var(--lag)}
+@keyframes talk{to{height:27px}}
+@media(max-width:820px){header #hud{order:4;width:100%;text-align:center}header{padding:10px}nav{gap:6px}header nav button:not(.round){padding:.4em .55em}}
+@media(prefers-reduced-motion:reduce){#room .hot:not(.done),#bg.arrive,#bg[data-place]:after,body.talking .wave i{animation:none}}

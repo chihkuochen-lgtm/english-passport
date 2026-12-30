@@ -5,6 +5,33 @@ const btn=(label,action,c='',title='')=>'<button title="'+title+'" class="'+c+'"
 foot.remove()
 const rand=n=>Math.floor(Math.random()*n),broken=rand(3),missing=3+rand(2),move=Math.random()<.5
 let step=0,locked=false,muted=false,slow=false,playing=new Audio(),serial=0
+const bed=new Audio()
+bed.loop=true
+let enabled=true,place=-1
+function adjust(){
+ bed.volume=playing.paused?.32:.065
+ document.body.classList.toggle('talking',!playing.paused)
+}
+for(const event of ['playing','pause','ended'])playing.addEventListener(event,adjust)
+function syncBed(){
+ if(!enabled||muted||place<0||document.hidden){bed.pause();return}
+ adjust()
+ bed.play().catch(()=>{})
+}
+function updatePlace(n){
+ if(place===n)return
+ const bg=$('#bg')
+ bg.dataset.place=n
+ bg.classList.remove('arrive');void bg.offsetWidth;bg.classList.add('arrive')
+ place=n
+ if(n<0){bed.pause();return}
+ const file='scene'+[0,1,0,2,3,3][n]+'.mp3'
+ if(bed.getAttribute('src')!==file)bed.src=file
+ syncBed()
+}
+function switchBed(){enabled=!enabled;syncBed();nav()}
+document.addEventListener('visibilitychange',syncBed)
+
 const checked=new Set(),log=[],wrong={},points=['冷氣','電視','檯燈','枕頭','瓶裝水','電話']
 const coords=[[82,13],[8,32],[96,53],[78,60],[8,74],[93,70]]
 script.forEach((r,k)=>r.id=k)
@@ -17,18 +44,18 @@ const every=Object.keys(tracks)
 function stop(){++serial;playing.onended=null;playing.pause()}
 function speak(id,manual=true){
  stop();if(muted&&!manual)return
- if(muted){muted=false;nav()}
+ if(muted){muted=false;syncBed();nav()}
  const s=serial;playing.src='tokyo/'+id+'.mp3';playing.playbackRate=slow?.72:1;playing.preservesPitch=true
  playing.play().catch(()=>{if(s===serial)$('#toast').textContent='請按喇叭重播'})
 }
 const sound=x=>btn(icon('sound'),'speak('+tracks[x]+')','round','試聽')
 function nav(){
  $('#brand').innerHTML=btn(icon('plane')+' 選集',"location.href='./'")
- $('nav').innerHTML=btn(icon('bag')+' 旅行資料','bag()')+btn(slow?'0.72×':'1×','speed()','','切換語速')+btn(icon(muted?'off':'sound'),'muted=!muted;stop();nav()','round','聲音')+btn(icon('help'),'help()','round','玩法')
+ $('nav').innerHTML=btn(icon('bag')+' 旅行資料','bag()','trip')+btn(enabled?'環境音 開':'環境音 關','switchBed()')+btn(slow?'0.72×':'1×','speed()','','切換語速')+btn(icon(muted?'off':'sound'),'muted=!muted;stop();syncBed();nav()','round','聲音')+btn(icon('help'),'help()','round','玩法')
 }
 function speed(){slow=!slow;nav();if(!playing.paused)playing.playbackRate=slow?.72:1;else if(step<script.length)speak(tracks[script[step].q])}
 function modal(html){dlg.innerHTML=html+'<p>'+btn('關閉','dlg.close()')+'</p>';dlg.showModal()}
-function help(){modal('<h2>東京第一晚</h2>點喇叭試聽，點英文句子作答。計分題以第一次選擇為準，答錯可重試。右上方可切換語速、查看旅行資料。<p>客房內點擊加號找兩個問題，接著點電話。電話接通後先聽英文，再視需要展開字幕。</p>')}
+function help(){modal('<h2>東京第一晚</h2>按「中文提示」可同時查看題目和選項的中文。環境音可獨立關閉。點喇叭試聽，點英文句子作答。計分題以第一次選擇為準，答錯可重試。右上方可切換語速、查看旅行資料。<p>客房內點擊加號找兩個問題，接著點電話。電話接通後先聽英文，再視需要展開字幕。</p>')}
 function bag(){
  let n=script[step]?.n??6
  modal('<h2>Alex Chen　 /　旅行資料</h2>護照　台灣　·　獨自觀光<p>BR 198　台北 → 東京　6/15</p>回程　東京 → 台北　6/19<p>行李　深藍色行李箱　#198012</p><hr>Metro Inn Tokyo　·　單人房<p>6/15 – 6/19　四晚　含早餐</p>'+(n>=4?'房卡　'+(move&&log.some(l=>l.id===30)?807:805):'')+'<p>'+notes()+'</p><div class="row wrap">'+chapters.slice(0,n).map(x=>'<span class=stamp>✓ '+x+'</span>').join('')+'</div>')
@@ -57,15 +84,15 @@ function render(){
  if(step>=script.length)return finish()
  const {n,q,a,h,z,id}=script[step]
  $('#hud').innerHTML='<span>0'+(n+1)+' / 06</span>　'+chapters[n]+'　'+(step+1)+' / '+script.length
- scene(id===0?7:id===22?8:id===13?6:id===31?7:n)
+ updatePlace(n);scene(id===0?7:id===22?8:id===13?6:id===31?7:n)
  if(n===4){room();speak(tracks[q],false);return}
  let order=a.map((_,k)=>k)
  for(let j=order.length-1;j>0;j--){let k=rand(j+1);[order[k],order[j]]=[order[j],order[k]]}
  const phone=n===5&&id!==31
- const headline=phone?'<span class=wave>▌▏▍▎▉▏▌</span>　'+btn('英文字幕',"document.querySelector('#sub').toggleAttribute('hidden')")+'<p id=sub hidden>'+q+'</p>':q
+ const headline=phone?'<span class=wave><i style="--lag:-66ms"></i><i style="--lag:-355ms"></i><i style="--lag:-30ms"></i><i style="--lag:-486ms"></i><i style="--lag:-133ms"></i><i style="--lag:-666ms"></i><i style="--lag:-479ms"></i></span>　'+btn('英文字幕',"document.querySelector('#sub').toggleAttribute('hidden')")+'<p id=sub hidden>'+q+'</p>':q
  let clue=details[id]||(phone?'805　｜　'+notes():'')
- main.innerHTML='<div id=desk>'+clue+'</div><section><div class="row spread wrap"><label>'+(phone?'通話中　·　櫃檯':chapters[n])+'</label><div class=row>'+sound(q)+btn('中文提示',"document.querySelector('#zh').toggleAttribute('hidden')")+'</div></div><h2>'+headline+'</h2><p id=zh hidden>'+z+'</p><article>'+order.map(j=>'<div class=option>'+sound(a[j])+btn(a[j],'choose('+j+')')+'</div>').join('')+'</article><div role=status id=msg></div></section>'
- papers(id);if(phone){const row=document.createElement("div");row.innerHTML=btn(icon("sound")+extra[2],"repeatCall()");$("article").before(row)}
+ main.innerHTML='<div id=desk>'+clue+'</div><section><div class="row spread wrap"><label>'+(phone?'通話中　·　櫃檯':chapters[n])+'</label><div class=row>'+sound(q)+btn('中文提示',"document.querySelector('#zh').toggleAttribute('hidden')")+'</div></div><h2>'+headline+'</h2><p id=zh hidden>'+z+'</p><article>'+order.map(j=>'<div class=option>'+sound(a[j])+btn(a[j]+choiceGloss(1,id,j),'choose('+j+')')+'</div>').join('')+'</article><div role=status id=msg></div></section>'
+ papers(id);if(phone){const row=document.createElement("div");row.innerHTML=btn(icon("sound")+extra[2]+'<span class=gloss>可以請您再說一次嗎？</span>',"repeatCall()");$("article").before(row)}
  speak(tracks[q],false)
 }
 function choose(j){
@@ -83,7 +110,7 @@ function choose(j){
 }
 function nextStep(){if(locked){step++;render()}}
 function finish(){
- scene(7);$('#hud').textContent='完成六關　 /　東京'
+ updatePlace(-1);scene(7);$('#hud').textContent='完成六關　 /　東京'
  const total=script.filter(t=>t.h).length
  const result='首次答對 '+(total-Object.keys(wrong).length)+' / '+total+' 題'
  const solution=move?'Room change · 805 → 807':'Repair completed · 805'
