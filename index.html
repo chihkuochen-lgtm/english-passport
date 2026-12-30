@@ -7,7 +7,10 @@ header,footer,.row,button,.option,nav{display:flex;align-items:center;gap:12px}h
 <style>
 body:before,#bg,main,footer{display:none}header{position:absolute;inset:0 0 auto;z-index:1;background:linear-gradient(#031426bd,transparent)}.episodes{display:flex;min-height:100svh;gap:2px}.episodes a{isolation:isolate;position:relative;flex:1;overflow:hidden;display:flex;flex-direction:column;justify-content:end;align-items:start;padding:12vh 5vw;color:white;text-decoration:none}.episodes a:before,.episodes a:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#021329 0%,#02132999 40%,transparent 78%)}.episodes a:before{background:center/cover url(cover.jpg);transition:.6s;z-index:-2}.episodes a+a:before{background-image:url(tokyo/7.jpg)}.episodes a:hover:before{transform:scale(1.05)}h1{font-size:6.6vw}h3{font-size:18px;letter-spacing:.06em}small{color:white}#brand{color:white}@media(max-width:760px){.episodes{flex-direction:column}.episodes a{padding:9vh 6vw 3vh}h1{font-size:10vw;margin:8px 0}h3{margin-bottom:12px;font-size:16px}header{font-size:15px}}
 </style>
-<div class=episodes>
+<style>.episodes a:nth-child(3):before{background-image:url(city.webp);background-size:auto 300%;background-position:right bottom}
+.episodes a{padding:9vh 3vw}.episodes h1{font-size:4.25vw;letter-spacing:-.045em}.episodes h3{font-size:clamp(14px,1.18vw,19px)}@media(min-aspect-ratio:4/1){.episodes a:nth-child(3):before{background-size:200% auto}}@media(max-width:760px){.episodes a{padding:58px 6vw 18px;min-height:34svh}.episodes h1{font-size:8vw;line-height:1}.episodes h3{margin:4px 0 10px}.episodes .primary{padding:9px 15px}.episodes a:nth-child(3):before{background-size:200% auto}}</style><div class=episodes>
 <a href="flight.html"><small>EP. 01　 /　 TPE　✈　NRT</small><h1>My First<br><em>Flight</em></h1><h3>自由行規劃・機場報到・機上服務</h3><b class=primary>開始第一集</b></a>
-<a href="tokyo.html"><small>EP. 02　 /　 NRT　・　 TOKYO</small><h1>Welcome to<br><em>Tokyo</em></h1><h3>入境與海關・飯店入住・客房求助</h3><b class=primary>開始第二集</b></a></div>
+<a href="tokyo.html"><small>EP. 02　 /　 NRT　・　 TOKYO</small><h1>Welcome to<br><em>Tokyo</em></h1><h3>入境與海關・飯店入住・客房求助</h3><b class=primary>開始第二集</b></a>
+<a href="explore.html"><small>EP. 03　 /　 TOKYO DAY 2</small><h1>Lost &amp; Found<br><em>in Tokyo</em></h1><h3>街區探索・聽力導航・收集明信片</h3><b class=primary>開始第三集</b></a></div>
 <script>document.querySelector('#brand').textContent='✈　English Passport';document.querySelector('nav').textContent='每集約 10–15 分鐘'</script></html>
+
