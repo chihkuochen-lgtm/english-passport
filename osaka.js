@@ -65,7 +65,7 @@ function shoot(){photo=true;add('富士山照片');$('#fuji').innerHTML='<b clas
 function land(r){if(!r||r!==arrival)return;clearTimeout(r.timer);arrival=null;zone=r.n;sceneSound(zone||-1);if(!zone)return map();q=bounds[zone];question()}
 function map(){
  sceneSound(-1);zone=0;outing=stamps.length
- page(hud()+'<small>FREE EXPLORATION　/　自由規劃</small><h2>'+ (stamps.length===3?'第二天早安！選擇下一站':'想先去哪裡？')+'</h2><p class="sub">第一天任選三區，第二天完成另兩區。每趟交通費 ¥300，可改搭免費接駁車。各區場景為代表照片。</p><div class="grid">'+places.slice(1).map((p,j)=>{let n=j+1,d=stamps.includes(n);return '<button class="card '+(d?'done':'')+'" onclick="choose('+n+')">'+pic(n)+'<span class="pin">'+(d?'✓ 已集章 · 回顧':'Q'+(bounds[n]+1)+'–'+bounds[n+1])+'</span><b>'+p+'</b><span>'+tasks[n]+'</span></button>'}).join('')+'<div class="panel"><small>TRAVEL TIP</small><h3>小小導遊</h3>和同學說說下一站。<br>I want to visit … because …<br><br>每站完成後可收集英文句型。</div></div>','map')
+ page(hud()+'<small>FREE EXPLORATION　/　自由規劃</small><h2>'+ (stamps.length===3?'第二天早安！選擇下一站':'想先去哪裡？')+'</h2><p class="sub">第一天任選三區，第二天完成另兩區。每趟交通費 ¥300，可改搭免費接駁車。各區場景為代表照片。</p><div class="grid">'+places.slice(1).map((p,j)=>{let n=j+1,d=stamps.includes(n);return '<button class="card '+(d?'done':'')+'" onclick="choose('+n+')">'+pic(n)+'<span class="pin">'+(d?'✓ 已集章 · 回顧':'Q'+(bounds[n]+1)+'–'+bounds[n+1])+'</span><b>'+p+'</b><span>'+tasks[n]+'</span></button>'}).join('')+'<div class="panel"><small>TRAVEL TIP</small><h3>小小導遊</h3>說出你想去的下一站和原因。<br>I want to visit … because …<br><br>每站完成後可收集英文句型。</div></div>','map')
 }
 function choose(n){
  if(stamps.includes(n))return modal('<h2>'+places[n]+'</h2>'+words(n))
@@ -98,7 +98,7 @@ const missions=[null,
 function brief(j){
  if(j===2){[null,orderFood,castle,garden,arcade,bay][zone]();return}
  let [name,line,a,b,hint]=missions[zone][j],opts=Math.random()<.5?[a,b]:[b,a]
- panel('<small>TRAVEL TALK　/　口說暖身 '+(j+1)+' of 2</small><h2>'+name+'</h2><p class="big">'+line+'</p><p class="sub">兩人輪流讀情境與回答，選出合適的英文。這部分不計分。</p><div id="pair" class="stack">'+opts.map(x=>btn(x,'chat('+j+','+(x===a)+')')).join('')+'</div>')
+ panel('<small>TRAVEL TALK　/　口說暖身 '+(j+1)+' of 2</small><h2>'+name+'</h2><p class="big">'+line+'</p><p class="sub">先讀情境，自己試著說出回答，再選出合適的英文。這部分不計分。</p><div id="pair" class="stack">'+opts.map(x=>btn(x,'chat('+j+','+(x===a)+')')).join('')+'</div>')
 }
 function chat(j,right){
  let m=missions[zone][j]
@@ -106,10 +106,20 @@ function chat(j,right){
  $('#pair').innerHTML='<div class="alert">✓ '+m[2]+'</div>'+go(j?'開始實作':'下一段對話','brief('+(j+1)+')')
  $('#msg').className='';$('#msg').innerHTML=''
 }
+const soloTasks=[null,
+ ['向攤販點八顆章魚燒。把例句中的 six 換成 eight，說出完整句子。','請給我六顆章魚燒，好嗎？','Could I have eight pieces, please?'],
+ ['回想剛才的四件展品，用 The ___ shows a map. 回答。','哪一件展品上畫著地圖？想想哪件展品可以捲起來。','The scroll shows a map.'],
+ ['園丁正在種花。把 water（澆水）換成 plant（種植），主動提出幫忙。','我可以幫你澆花嗎？','Can I help you plant the flowers?'],
+ ['機台吃了你的錢。先讀例句，再遮住例句，試著向店員說明問題並求助。','機台吃了我的錢。可以幫我嗎？','The machine took my money. Could you help me?'],
+ ['這次提前訂的是飯店房間。把 tickets 換成 hotel room，說出完整句子。','我們事先訂好了票。','We booked our hotel room in advance.']]
+function soloCard(line){
+ const [task,hint,example]=soloTasks[zone]
+ return '<div class="paper"><b>個人口說挑戰</b><p>'+task+'</p><details open><summary style="cursor:pointer;padding:10px 0">'+(zone===2?'英文問題':'英文例句')+'（點一下可收合）</summary><b lang="en">'+line+'</b></details><details><summary style="cursor:pointer;padding:12px 0">中文提示</summary>'+hint+'</details><details><summary style="cursor:pointer;padding:12px 0">說完後，查看參考答案</summary><b lang="en">'+example+'</b></details></div>'
+}
 function stamp(item,line){
  if(stamps.includes(zone))return
  stamps.push(zone);add(item);practice.push(places[zone]+' · '+line);phone=Math.max(0,phone-15)
- panel('<small>STAMP　/　'+stamps.length+' OF 5</small><h2>✓ '+item+'</h2><div class="paper">兩人練習・輪流朗讀<br><b>'+line+'</b><br>換一個物品或地點，再說一次。</div>'+words(zone)+go(stamps.length===5?'查看我的結局':stamps.length===3?'回飯店休息，明天繼續':'回地圖選下一站','afterStamp()'),'stamp')
+ panel('<small>STAMP　/　'+stamps.length+' OF 5</small><h2>✓ '+item+'</h2>'+soloCard(line)+words(zone)+go(stamps.length===5?'查看我的結局':stamps.length===3?'回飯店休息，明天繼續':'回地圖選下一站','afterStamp()'),'stamp')
 }
 function afterStamp(){if(screen!=='stamp')return;if(stamps.length===3){phone=100;add('飯店充電完成')}if(stamps.length===5)return result();map()}
 function promptBox(title,id,content){panel('<small>MISSION　/　不計入英文首答</small><h2>'+title+'</h2><p>'+clips[id][0]+'</p>'+sayControls(id)+content);speak(id)}
@@ -157,7 +167,7 @@ function plant(j){if(j!==stage)return msg(['找澆水的工具。','找土壤乾
 function flower(j){let f=j?'🌻 Sunflower':'🌹 Rose';add(f+' 明信片');panel('<div class="paper"><small style="color:#16505a">POSTCARD FROM NAKANOSHIMA</small><h2>'+f+'</h2><p>Dear Mia,<br>Here is a '+(j?'sunflower':'rose')+' from Osaka. Wish you were here!</p></div>'+go('放進背包','stamp(\'中之島園藝家\',\'Can I help you water the flowers?\')'))}
 let cx=5,cy=1,swing=0,velocity=0,drop=false,miss=0
 const prizes=[[2,1,'🐙','章魚'],[7,0,'🐕','柴犬'],[5,2,'🏯','大阪城']]
-function arcade(){promptBox('機台吃幣了！','171_7','<p>先聽同伴描述，再請店員協助。</p><div class="stack">'+btn('Could you check the machine, please?','repair()')+btn('Can I check into my room?',"msg('這是飯店入住的說法。')")+btn("I'd like a table for two.","msg('這是在餐廳訂位。')")+'</div>')}
+function arcade(){promptBox('機台吃幣了！','171_7','<p>先聽語音描述，再請店員協助。</p><div class="stack">'+btn('Could you check the machine, please?','repair()')+btn('Can I check into my room?',"msg('這是飯店入住的說法。')")+btn("I'd like a table for two.","msg('這是在餐廳訂位。')")+'</div>')}
 function repair(){promptBox('店員的提議','172_10','<div class="stack">'+btn('Yes, please!　免費重玩','claw()')+btn('Could I get a refund?　退費並試用教學機','refund()')+'</div>')}
 function refund(){add('退幣收據');promptBox('退幣成功','171_8','<p>原投幣已退還，不扣預算。可以免費練習。</p>'+go('試用教學機','claw()'))}
 function claw(){
@@ -196,7 +206,7 @@ const score=()=>quiz.filter((t,j)=>first[j]===t.ans).length
 function badges(){let b=[];if(score()>=11)b.push('Osaka Master 大阪達人');if(money>=8000)b.push('Smart Traveler 精打細算旅行家');if(items.includes('章魚燒外帶盒')||stamps[0]===1)b.push('Food Explorer 美食探索家');if([2,3].includes(stamps[0]))b.push('Culture Hunter 文化探索家');if(plan.length>=3||stamps[0]>=4)b.push('Adventure Lover 冒險玩家');return b}
 function result(){
  sceneSound(-1);let b=badges()
- page('<div class="layout"><div><div class="view">'+pic(stamps[0])+'<div><small>OSAKA　/　5 STAMPS</small><h2>'+b[0]+'</h2></div></div><div class="stamp">'+stamps.map(n=>places[n]).join(' → ')+'</div><p>成就依首站、消費與設施數決定，首答至少 11 題正確另得大阪達人。</p><p>'+b.join('<br>')+'</p></div><div class="panel"><small>TRAVEL GUIDEBOOK　/　W15</small><h2>首答 '+score()+' / 12　·　'+Math.round(score()/12*100)+'%</h2><p>旅費餘額 ¥'+cash()+'　·　收藏 '+items.length+' 件</p><p>'+clips['171_9'][0]+'</p>'+sayControls('171_9')+'<label>用兩句英文向同學推薦一區<textarea id="note" maxlength="500" rows="4" placeholder="I recommend … because …&#10;You can …"></textarea></label><div class="row">'+go('下載學習紀錄','save()')+btn('回顧訂正','review()')+'</div><hr><div class="row"><a href="index.html">回選集</a>'+btn('再玩一次','location.reload()','sm')+'</div><p class="sub">紀錄儲存在自己的裝置，請在離開前下載。</p></div></div>','result')
+ page('<div class="layout"><div><div class="view">'+pic(stamps[0])+'<div><small>OSAKA　/　5 STAMPS</small><h2>'+b[0]+'</h2></div></div><div class="stamp">'+stamps.map(n=>places[n]).join(' → ')+'</div><p>成就依首站、消費與設施數決定，首答至少 11 題正確另得大阪達人。</p><p>'+b.join('<br>')+'</p></div><div class="panel"><small>TRAVEL GUIDEBOOK　/　W15</small><h2>首答 '+score()+' / 12　·　'+Math.round(score()/12*100)+'%</h2><p>旅費餘額 ¥'+cash()+'　·　收藏 '+items.length+' 件</p><p>'+clips['171_9'][0]+'</p>'+sayControls('171_9')+'<label>用兩句英文寫下你推薦的地點和理由<textarea id="note" maxlength="500" rows="4" placeholder="I recommend … because …&#10;You can …"></textarea></label><div class="row">'+go('下載學習紀錄','save()')+btn('回顧訂正','review()')+'</div><hr><div class="row"><a href="index.html">回選集</a>'+btn('再玩一次','location.reload()','sm')+'</div><p class="sub">紀錄儲存在自己的裝置，請在離開前下載。</p></div></div>','result')
  speak('171_9')
 }
 function review(){modal('<h2>聽力回顧</h2>'+quiz.map((t,j)=>'<details><summary>'+(first[j]===t.ans?'✓':'△ 訂正')+' Q'+(j+1)+'　'+t.word+'</summary>'+t.line+'<p>第一次選擇 '+t.options[first[j]]+'<br>'+t.zh+' · '+t.why+'</p>'+sayControls(t.key)+'</details>').join(''))}
@@ -205,3 +215,4 @@ function save(){
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+text],{type:'text/plain;charset=utf-8'}));a.download='Osaka-W15.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
 toggles();intro()
+
