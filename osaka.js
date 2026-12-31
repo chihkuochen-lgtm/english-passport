@@ -136,9 +136,16 @@ function fillPan(j){
  if(stage===2){let d=Date.now()-heat[j];if(d<0)return msg('還在加熱，等「可翻」出現。');if(d>11000){burns++;heat[j]=Date.now()+1000;return msg('這顆烤焦了！店員換了新的一顆，等一下再翻。')}}
  food[j]++;paintPan();if(food.every(x=>x>stage)){stage++;if(stage===3){document.querySelectorAll(".pan button,.two button").forEach(b=>b.disabled=true);let tag=++running;setTimeout(()=>{if(tag===running)cookStep()},650)}else cookStep()}
 }
+const exhibits=[
+'<path fill="#f47262" d="M32 54 3 24Q32-7 61 24Z"/><path fill="#fff2cf" d="M3 24Q32-7 61 24L56 29Q32 3 8 29Z"/><path stroke="#ffdb95" d="M32 58 4 24M32 54 16 14M32 54V9M32 54 48 14M32 58 60 24"/><circle cx="32" cy="54" r="4" fill="#ffd68b"/>',
+'<path fill="#ffedbd" d="M11 9H49Q58 9 57 18H50V48Q50 56 43 56H9Q15 52 15 47V18H6Q5 9 11 9Z"/><path fill="#d69e52" d="M6 18Q6 5 15 11V18ZM6 47H41Q39 55 46 56H12Q6 56 6 47Z"/><path stroke="#936335" d="M23 21H42M23 28H38M23 35H42"/>',
+'<path fill="#6589a8" d="M13 28Q14 5 32 5T51 28L60 49 46 55 41 35H23L18 55 4 49Z"/><path fill="#162c46" d="M11 27H53L58 35H6Z"/><path stroke="#ffdb86" d="M10 39 19 42M54 39 45 42M8 45 18 49M56 45 46 49"/><path fill="#ffca63" d="M32 21Q17 18 9 6 13 25 32 29 51 25 55 6 47 18 32 21Z"/><circle cx="32" cy="23" r="5" fill="#f57155"/>',
+'<path fill="none" stroke="#fff0cb" stroke-width="3" d="M20 18Q14 13 20 7M32 18Q26 13 32 7M44 18Q38 13 44 7"/><path fill="#e5f5ff" d="M7 29Q10 47 23 50V55H41V50Q54 47 57 29Z"/><ellipse cx="32" cy="29" rx="25" ry="7" fill="#9cce61" stroke="#ffefd6"/><path stroke="#277887" d="M14 42Q32 50 50 42"/>'
+]
+function exhibitIcon(j){return '<svg aria-hidden="true" width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#102537" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+exhibits[j]+'</svg>'}
 function castle(){
  if(stage===3)return stamp('大阪城尋寶徽章','Which object shows a map?')
- promptBox('找出展品　'+(stage+1)+'/3','145_'+(8+stage),'<p class="sub">聽用途，找出符合描述的物品。</p><div class="two">'+['🪭 Fan','📜 Scroll','🪖 Helmet','🍵 Cup'].map((x,j)=>btn('<span class="toy">'+x.split(' ')[0]+'</span>'+x.split(' ')[1],'relic('+j+')')).join('')+'</div>')
+ promptBox('找出展品　'+(stage+1)+'/3','145_'+(8+stage),'<p class="sub">聽用途，找出符合描述的物品。</p><div class="two">'+['Fan','Scroll','Helmet','Cup'].map((x,j)=>btn(exhibitIcon(j)+x,'relic('+j+')')).join('')+'</div>')
 }
 function relic(j){if(j!==[2,0,1][stage])return msg(['保護頭部。','使人涼快。','上面畫著地圖。'][stage]);stage++;castle()}
 function garden(){
