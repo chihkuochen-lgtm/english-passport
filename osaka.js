@@ -49,7 +49,7 @@ function hud(){return '<div class="bar clock"><small>DAY 0'+day()+'　'+clock()+
 function page(html,name){stop();lastVoice='';screen=name;running++;main.innerHTML=html;scrollTo(0,0)}
 function panel(body,name='task'){page(hud()+'<div class="layout"><aside><div class="view">'+pic(zone)+'<div><small>OSAKA　 /　0'+zone+'</small><h1>'+places[zone]+'</h1></div></div><div class="stamp">'+tasks[zone]+'</div><p class="sub">背景為情境示意圖，票價、營業時間及交通皆為遊戲設定。<br>操作失誤可重試，英文只計首次作答。</p></aside><div class="panel">'+body+'<div id="msg" role="status"></div></div></div>',name)}
 function msg(s,ok=false){let m=$('#msg');m.className=ok?'alert':'paper';m.innerHTML=s;m.scrollIntoView({block:'nearest'})}
-function intro(){page('<div class="cover">'+pic(1)+'<div><span class="seal">EP. 04　大阪自由行</span><h1>Exploring<br><em>Osaka</em></h1><p>兩天一夜，五枚街區印章。帶著一萬日圓，自己決定下一站。</p><p class="sub">高三進階英文 · W15　｜　12 題聽力＋10 組口說＋5 個實作挑戰<br>建議課堂活動 25–30 分鐘，含口說與回顧</p><div class="row">'+go('領取車票　→','ticket()')+btn('▶ 聽任務',"speak(\'171_0\')")+'</div></div></div>','intro')}
+function intro(){page('<div class="cover">'+pic(1)+'<div><span class="seal">EP. 04　大阪自由行</span><h1>Exploring<br><em>Osaka</em></h1><p>兩天一夜，五枚街區印章。帶著一萬日圓，自己決定下一站。</p><div class="row">'+go('領取車票　→','ticket()')+btn('▶ 聽任務',"speak(\'171_0\')")+'</div></div></div>','intro')}
 function ticket(step=0){
  const id=step?'171_6':'172_11'
  panel('<small>PROLOGUE　/　東京站　'+(step+1)+' of 2</small><h2>'+clips[id][0]+'</h2>'+sayControls(id)+'<div class="paper">TOKYO　→　新大阪<br>新幹線套票已付款，車資不列入零用金。</div><div class="stack">'+(step?['Aisle seat','Window seat','Middle seat']:['Shin-Osaka','Shinagawa','Shin-Yokohama']).map((x,j)=>btn(x,'seat('+step+','+j+')')).join('')+'</div>');speak(id)
